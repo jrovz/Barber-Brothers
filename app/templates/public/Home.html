@@ -309,7 +309,13 @@ cookie_consent_banner %}
             <div class="form-group">
                 <label for="client-birthdate" class="form-label">Fecha de Nacimiento (opcional):</label>
                 <input type="date" id="client-birthdate" name="client_birthdate" class="form-input">
-                <small class="form-hint">Es opcional. Nos ayuda a ofrecerte mejores servicios y descuentos especiales en tu cumpleaños.</small>
+                <small class="form-hint">Es opcional. Si aceptas recibir promociones, te enviaremos un regalo para el día de tu cumpleaños.</small>
+            </div>
+            <div class="form-group form-check-group">
+                <label for="client-promociones" class="form-check-label">
+                    <input type="checkbox" id="client-promociones" name="client_promociones">
+                    Acepto recibir promociones por correo, como el descuento de cumpleaños. Puedo darme de baja cuando quiera. Ver la <a href="{{ url_for('public.privacidad') }}" target="_blank" rel="noopener">política de privacidad</a>.
+                </label>
             </div>
             <!-- Hidden fields para pasar IDs -->
             <input type="hidden" id="selected-barbero-id" name="barbero_id">

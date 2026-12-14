@@ -300,4 +300,13 @@ class NegocioForm(FlaskForm):
     direccion_legal = StringField('Dirección legal', validators=[Optional(), Length(max=200)])
     email_datos_personales = StringField('Correo para datos personales (opcional)', validators=[Optional(), Email(), Length(max=120)])
 
+    # Promociones
+    cumpleanos_activo = BooleanField('Enviar descuento de cumpleaños por correo')
+    descuento_cumpleanos_pct = IntegerField('Descuento de cumpleaños (%)', validators=[Optional(), NumberRange(min=1, max=100, message='Debe estar entre 1 y 100.')])
+
+    def validate_cumpleanos_activo(self, field):
+        # Va en la casilla y no en el porcentaje: Optional() corta la validación del campo vacío.
+        if field.data and not self.descuento_cumpleanos_pct.data:
+            raise ValidationError('Indica el porcentaje para activar la promoción.')
+
     submit = SubmitField('Guardar cambios')

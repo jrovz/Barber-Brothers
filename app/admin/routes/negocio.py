@@ -1,4 +1,4 @@
-"""Configuración del negocio: contacto, ubicación, redes, SEO, historia, horario y datos legales."""
+"""Configuración del negocio: contacto, ubicación, redes, SEO, historia, horario, datos legales y promociones."""
 import re
 
 from flask import render_template, request, redirect, url_for, flash
@@ -96,6 +96,8 @@ def configuracion_negocio():
             negocio.pais = negocio.pais or 'Colombia'
             negocio.latitud = form.latitud.data
             negocio.longitud = form.longitud.data
+            negocio.cumpleanos_activo = form.cumpleanos_activo.data
+            negocio.descuento_cumpleanos_pct = form.descuento_cumpleanos_pct.data
             negocio.horario_atencion = horario_desde_dias(por_dia)
             db.session.commit()
             limpiar_cache_negocio()

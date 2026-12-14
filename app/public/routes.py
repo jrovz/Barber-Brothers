@@ -88,9 +88,10 @@ except Exception as e:
     print(f"Warning: No se pudo importar el modelo Slider: {e}")
     Slider = None
 from app.models.email import send_appointment_confirmation_email # Importar la función de envío
-from sqlalchemy.exc import OperationalError, InterfaceError
+from sqlalchemy.exc import OperationalError, InterfaceError, SQLAlchemyError
 from app.utils.error_handler import respuesta_bd_no_disponible
-from app import db
+from app.utils.cumpleanos import hoy_del_negocio
+from app import db, csrf
 from datetime import datetime, timedelta, time, timezone
 from flask import send_from_directory
 from app.utils.decorators import requiere_tienda
@@ -1071,12 +1072,16 @@ def agendar_cita():
         if data.get('fecha_nacimiento'):
             try:
                 fecha_nacimiento = datetime.strptime(data['fecha_nacimiento'], '%Y-%m-%d').date()
-                if fecha_nacimiento > datetime.utcnow().date():
+                if fecha_nacimiento > hoy_del_negocio(g.get('negocio')):
                     db.session.rollback()
                     return jsonify({'error': 'La fecha de nacimiento no puede ser futura.'}), 400
             except ValueError:
                 db.session.rollback()
                 return jsonify({'error': 'Formato de fecha de nacimiento inválido. Use YYYY-MM-DD.'}), 400
+
+        # Consentimiento explícito: solo un true de verdad cuenta (Ley 1581). Se guarda en la cita
+        # y pasa al cliente cuando el dueño del correo la confirma (ver confirmar_cita_route).
+        acepta_promociones = data.get('acepta_promociones') is True
 
         cliente = Cliente.query.filter_by(email=data['email']).first()
         if not cliente:
@@ -1091,9 +1096,10 @@ def agendar_cita():
         else: # Actualizar datos si el cliente existe
             cliente.nombre = data['nombre']
             cliente.telefono = data['telefono']
-            if fecha_nacimiento:
+            # Solo se completa si no la tenía: una reserva sin verificar no puede cambiar la
+            # fecha de nacimiento de otra persona (decide el mes de su descuento).
+            if fecha_nacimiento and not cliente.fecha_nacimiento:
                 cliente.fecha_nacimiento = fecha_nacimiento
-            # No es necesario db.session.add(cliente) si ya existe y solo se modifica
 
         # Obtener el precio que se cobrará al cliente según el barbero seleccionado
         from app.utils.pricing import obtener_precio_servicio
@@ -1124,6 +1130,7 @@ def agendar_cita():
             duracion=duracion_servicio,  # Guardar la duración del servicio
             precio_cobrado=precio_cobrado,  # Guardar el precio al momento de reserva
             es_precio_personalizado=es_precio_personalizado,  # Indicar si es precio personalizado
+            acepta_promociones=acepta_promociones,
             notas=data.get('notas', '')
         )
         db.session.add(nueva_cita)
@@ -1249,6 +1256,12 @@ def confirmar_cita_route(token):
     # Confirmar la cita
     cita_token.estado = 'confirmada'
     cita_token.confirmed_at = datetime.utcnow()
+    # El enlace llega al correo del cliente: confirmar prueba que el consentimiento es suyo.
+    # No marcar la casilla no revoca uno anterior; para eso está el enlace de baja.
+    cliente_cita = cita_token.cliente
+    if cita_token.acepta_promociones and cliente_cita and not cliente_cita.acepta_promociones:
+        cliente_cita.acepta_promociones = True
+        cliente_cita.fecha_consentimiento = datetime.now(timezone.utc)
     db.session.commit()
     
     flash('¡Tu cita ha sido confirmada exitosamente!', 'success')
@@ -1256,3 +1269,36 @@ def confirmar_cita_route(token):
                            success=True,
                            message='¡Tu cita ha sido confirmada exitosamente!',
                            cita=cita_token)
+
+
+@bp.route('/promociones/baja/<token>', methods=['GET', 'POST'])
+@csrf.exempt
+def baja_promociones(token):
+    """Baja de las promociones por correo. GET solo muestra la confirmación: los programas de
+    correo abren los enlaces por adelantado y no deben dar de baja a nadie.
+
+    Sin CSRF: el token firmado ya prueba que viene del correo, y la baja en un clic de Gmail y
+    Yahoo (RFC 8058, cabecera List-Unsubscribe-Post) hace un POST sin token CSRF.
+    La baja vale para todos los registros con ese correo (puede haber duplicados por mayúsculas).
+    """
+    from app.utils.cumpleanos import cliente_id_desde_token_baja
+
+    cliente_id = cliente_id_desde_token_baja(token)
+    if cliente_id is None:
+        return render_template('public/baja_promociones.html', estado='invalido'), 400
+    try:
+        cliente = db.session.get(Cliente, cliente_id)
+        if cliente is None:
+            return render_template('public/baja_promociones.html', estado='invalido'), 400
+        if request.method == 'POST':
+            correo = cliente.email.strip().lower()
+            for mismo in Cliente.query.filter(db.func.lower(db.func.trim(Cliente.email)) == correo):
+                mismo.acepta_promociones = False
+            db.session.commit()
+            return render_template('public/baja_promociones.html', estado='hecho')
+        return render_template('public/baja_promociones.html', estado='confirmar', token=token)
+    except (OperationalError, InterfaceError) as e:
+        return respuesta_bd_no_disponible(e, reintentar=True)
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise

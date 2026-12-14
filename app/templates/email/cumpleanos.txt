@@ -1,0 +1,22 @@
+🎂 ¡Feliz cumpleaños, {{ cliente_nombre }}!
+
+Todo el equipo de {{ negocio.nombre }} te desea un día lleno de alegría.
+Gracias por confiar en nosotros: para celebrarlo, te hemos preparado un regalo.
+
+TU REGALO DE CUMPLEAÑOS
+  · {{ descuento }} % de descuento en tu servicio
+  · {{ regalo }}
+
+Válido solo el día de tu cumpleaños, el {{ dia_cumpleanos }}.
+
+Reserva tu cita de cumpleaños aquí:
+{{ reservar_url }}
+
+No necesitas ningún código: el barbero verá tu regalo en la reserva.
+
+Con cariño,
+el equipo de {{ negocio.nombre }}
+
+--
+Recibes este correo porque aceptaste recibir promociones de {{ negocio.nombre }}.
+Si no quieres recibir más, date de baja aquí: {{ baja_url }}

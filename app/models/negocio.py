@@ -62,6 +62,10 @@ class Negocio(db.Model):
     # Correo
     remitente_nombre = db.Column(db.String(150))
 
+    # Promoción de cumpleaños
+    cumpleanos_activo = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
+    descuento_cumpleanos_pct = db.Column(db.Integer, nullable=True, default=20, server_default='20')
+
     # Visual
     logo_url = db.Column(db.String(255))
     favicon_url = db.Column(db.String(255))

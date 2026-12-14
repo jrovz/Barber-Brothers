@@ -244,6 +244,22 @@ textarea.form-control {
     font-style: italic;
 }
 
+/* Casilla de consentimiento (promociones) */
+.form-group .form-check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.form-check-label input[type="checkbox"] {
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
 /* Time slots unificados */
 .time-slot,
 .time-slot-btn {

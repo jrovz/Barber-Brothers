@@ -45,6 +45,8 @@ class _NegocioNulo:
     historia = ''
     horario_atencion = []
     remitente_nombre = 'Nuestro negocio'
+    cumpleanos_activo = False
+    descuento_cumpleanos_pct = 20
     logo_url = None
     favicon_url = None
     color_primario = '#000000'

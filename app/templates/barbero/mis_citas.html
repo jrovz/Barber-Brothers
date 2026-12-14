@@ -85,6 +85,7 @@
                 </td>
                 <td>
                     <strong>{{ cita.cliente.nombre if cita.cliente else 'Cliente eliminado' }}</strong>
+                    <br>{% include '_etiqueta_cumpleanos.html' %}
                     {% if cita.cliente and cita.cliente.email %}
                     <br><small style="color: var(--color-text-muted);">{{ cita.cliente.email }}</small>
                     {% endif %}
@@ -171,7 +172,7 @@
             <div class="mobile-card-body">
                 <div class="mobile-card-field">
                     <span class="mobile-card-label">Cliente</span>
-                    <span class="mobile-card-value">{{ cita.cliente.nombre if cita.cliente else 'Cliente eliminado' }}</span>
+                    <span class="mobile-card-value">{{ cita.cliente.nombre if cita.cliente else 'Cliente eliminado' }} {% include '_etiqueta_cumpleanos.html' %}</span>
                 </div>
                 <div class="mobile-card-field">
                     <span class="mobile-card-label">Servicio</span>

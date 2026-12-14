@@ -1,0 +1,14 @@
+# Envío diario de los correos de descuento de cumpleaños (ver app/utils/cumpleanos.py).
+#
+# Instalar en el servidor, como el usuario que corre la app (no root):  crontab -e
+# y añadir la línea de abajo. cron usa la hora del servidor: si está en UTC, las 14:00 son las 9:00 en Colombia.
+#
+# Antes de activarlo, comprobar a quién se enviaría sin enviar nada:
+#   cd /opt/barber-brothers && FLASK_APP=wsgi venv/bin/flask enviar-cumpleanos --sin-enviar
+#
+# Requisitos: la promoción activa y el dominio configurados en Admin > Negocio, y las
+# variables MAIL_* en el .env (las lee flask al arrancar desde /opt/barber-brothers).
+# Códigos de salida: 0 bien, 2 algún correo falló (se reintenta al día siguiente),
+# 3 la base de datos no respondía.
+
+0 14 * * * cd /opt/barber-brothers && FLASK_APP=wsgi venv/bin/flask enviar-cumpleanos >> /var/log/barber-brothers/cumpleanos.log 2>&1

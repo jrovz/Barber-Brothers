@@ -24,8 +24,8 @@
     copytruncate
 }
 
-# Estos los escribe Gunicorn y el script de alerta como el usuario ubuntu.
-/var/log/barber-brothers/gunicorn_access.log /var/log/barber-brothers/gunicorn_error.log /var/log/barber-brothers/alerta_disco.log {
+# Estos los escriben Gunicorn, el script de alerta y el envío de cumpleaños como el usuario ubuntu.
+/var/log/barber-brothers/gunicorn_access.log /var/log/barber-brothers/gunicorn_error.log /var/log/barber-brothers/alerta_disco.log /var/log/barber-brothers/cumpleanos.log {
     su ubuntu ubuntu
     daily
     maxsize 100M
