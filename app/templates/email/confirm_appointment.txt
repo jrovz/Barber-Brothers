@@ -1,4 +1,3 @@
-// filepath: app/templates/email/confirm_appointment.txt
 Hola {{ cliente_nombre }},
 
 Gracias por solicitar una cita en {{ negocio.nombre }}.

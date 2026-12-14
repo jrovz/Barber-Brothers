@@ -233,6 +233,10 @@ def create_app(config_name='default'):
     from app.barbero import bp as barbero_bp
     app.register_blueprint(barbero_bp, url_prefix='/barbero')
 
+    from app.utils.cumpleanos import REGALO_CUMPLEANOS, enviar_cumpleanos_comando
+    app.cli.add_command(enviar_cumpleanos_comando)
+    app.jinja_env.globals['regalo_cumpleanos'] = REGALO_CUMPLEANOS
+
     # Ver liberar_conexiones: el maestro no debe conservar conexiones al hacer fork() de los
     # workers. Solo en producción: los tests usan SQLite en memoria y dispose() la borraría.
     if config_name == 'production':

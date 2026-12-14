@@ -134,6 +134,7 @@
                     </td>
                     <td>
                         <strong>{{ cita.cliente.nombre if cita.cliente else 'Cliente eliminado' }}</strong>
+                        <br>{% include '_etiqueta_cumpleanos.html' %}
                         {% if cita.cliente and cita.cliente.email %}
                         <br><small style="color: var(--color-text-muted);">{{ cita.cliente.email }}</small>
                         {% endif %}

@@ -27,7 +27,7 @@
         {{ form.hidden_tag() }}
 
         <div class="negocio-tabs" role="tablist" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem;">
-            {% for id, nombre in [('contacto','Contacto'),('ubicacion','Ubicación'),('redes','Redes'),('seo','SEO'),('historia','Historia y horario'),('legal','Datos legales')] %}
+            {% for id, nombre in [('contacto','Contacto'),('ubicacion','Ubicación'),('redes','Redes'),('seo','SEO'),('historia','Historia y horario'),('legal','Datos legales'),('promociones','Promociones')] %}
             <button type="button" class="btn negocio-tab" data-tab="{{ id }}">{{ nombre }}</button>
             {% endfor %}
         </div>
@@ -95,6 +95,17 @@
                 {{ campo(form.nit) }}
                 {{ campo(form.direccion_legal) }}
                 {{ campo(form.email_datos_personales, 'Si lo dejas vacío se usa el correo de contacto.') }}
+            </div>
+        </div>
+
+        <div class="negocio-panel" id="tab-promociones">
+            <p><small>El correo sale una vez al año, desde 7 días antes del cumpleaños (si alguien acepta más tarde, lo recibe igual hasta el propio día), y solo a quienes aceptaron promociones al confirmar una cita. El correo es una tarjeta de felicitación con el descuento y una {{ regalo_cumpleanos|lower }}. Vale solo el día del cumpleaños y aparece como etiqueta en la cita de ese día con el porcentaje prometido en el correo, aunque después cambies o apagues la promoción.</small></p>
+            <div class="form-group">
+                <label class="form-label">{{ form.cumpleanos_activo() }} {{ form.cumpleanos_activo.label.text }}</label>
+                {% for error in form.cumpleanos_activo.errors %}<span class="error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="form-grid">
+                {{ campo(form.descuento_cumpleanos_pct, 'Entre 1 y 100. Por defecto, 20 %.', min=1, max=100) }}
             </div>
         </div>
 

@@ -175,7 +175,7 @@
             {% for cita in citas %}
             <tr>
                 <td>{{ cita.id }}</td>
-                <td>{{ cita.cliente.nombre if cita.cliente else 'N/A' }}</td>
+                <td>{{ cita.cliente.nombre if cita.cliente else 'N/A' }}<br>{% include '_etiqueta_cumpleanos.html' %}</td>
                 <td class="phone-cell">{{ cita.cliente.telefono if cita.cliente and cita.cliente.telefono else 'N/A' }}</td>
                 <td>{{ cita.barbero.nombre if cita.barbero else 'N/A' }}</td>
                 <td>{{ cita.servicio_rel.nombre if cita.servicio_rel else 'N/A' }}</td> {# MODIFIED: Assuming Cita has a relationship 'servicio' that gives the Servicio object #}

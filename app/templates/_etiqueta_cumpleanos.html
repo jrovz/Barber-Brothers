@@ -1,0 +1,3 @@
+{# Etiqueta de descuento de cumpleaños de una cita. Necesita `cita` en el contexto. #}
+{% set dcto_cumple = cita.descuento_cumpleanos() %}
+{% if dcto_cumple %}<span class="etiqueta-cumpleanos" title="El cliente recibió el correo de cumpleaños: aplica el descuento y el regalo en caja" style="display:inline-block;margin-top:.25rem;padding:.1rem .5rem;border-radius:999px;background:#fff3cd;color:#664d03;font-size:.8rem;font-weight:600;white-space:nowrap;">🎂 Cumpleaños: {{ dcto_cumple }} % + {{ regalo_cumpleanos|lower }}</span>{% endif %}

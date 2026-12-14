@@ -16,6 +16,7 @@
 {% endwith %}
 
 <section class="admin-form">
+    {% include '_etiqueta_cumpleanos.html' %}
     <form action="{{ url_for('admin.editar_cita', id=cita.id) }}" method="post">
         {{ form.hidden_tag() }}
         <div class="form-grid">

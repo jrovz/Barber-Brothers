@@ -12,6 +12,13 @@ class Cliente(db.Model):
     email = db.Column(db.String(120), nullable=False, index=True)
     telefono = db.Column(db.String(20))
     fecha_nacimiento = db.Column(db.Date, nullable=True)
+    # Consentimiento explícito para recibir promociones por correo (Ley 1581).
+    acepta_promociones = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
+    fecha_consentimiento = db.Column(db.DateTime(timezone=True), nullable=True)
+    # Último descuento de cumpleaños enviado por correo: la fecha del cumpleaños y el porcentaje
+    # prometido. La etiqueta de las citas sale de aquí, no de la configuración actual.
+    cumpleanos_descuento = db.Column(db.Date, nullable=True)
+    cumpleanos_pct = db.Column(db.Integer, nullable=True)
     creado = db.Column(db.DateTime, default=datetime.utcnow)
     ultima_visita = db.Column(db.DateTime, nullable=True)
     total_visitas = db.Column(db.Integer, default=0)
@@ -22,6 +29,18 @@ class Cliente(db.Model):
     
     def __repr__(self):
         return f'<Cliente {self.nombre}>'
+
+    def fecha_consentimiento_local(self):
+        """fecha_consentimiento en la zona del negocio (SQLite la devuelve sin zona: es UTC)."""
+        if not self.fecha_consentimiento:
+            return None
+        from datetime import timezone
+        from app.utils.cumpleanos import zona_del_negocio
+        from app.utils.negocio_actual import obtener_negocio
+        fecha = self.fecha_consentimiento
+        if fecha.tzinfo is None:
+            fecha = fecha.replace(tzinfo=timezone.utc)
+        return fecha.astimezone(zona_del_negocio(obtener_negocio()))
     
     def clasificar_segmento(self):
         """Clasifica al cliente según su patrón de visitas"""
@@ -84,6 +103,8 @@ class Cita(db.Model):
     # Campos para registro de precio al momento de la reserva
     precio_cobrado = db.Column(db.Numeric(10, 2), nullable=True)  # Precio al momento de reserva
     es_precio_personalizado = db.Column(db.Boolean, default=False)  # True si usó precio personalizado del barbero
+    # Casilla de promociones marcada al reservar; pasa al cliente al confirmar la cita
+    acepta_promociones = db.Column(db.Boolean, default=False, nullable=False, server_default=db.false())
     
     # Relaciones
     # cliente ya está en Cliente model via backref='cliente'
@@ -191,6 +212,11 @@ class Cita(db.Model):
         """Escucha eventos de actualización"""
         if target.estado == 'completada':
             target.actualizar_segmentacion_cliente()
+
+    def descuento_cumpleanos(self):
+        """Porcentaje de descuento de cumpleaños que aplica a esta cita, o None."""
+        from app.utils.cumpleanos import descuento_vigente
+        return descuento_vigente(self)
 
     def generate_confirmation_token(self):
         serializer = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])

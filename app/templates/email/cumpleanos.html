@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>¡Feliz cumpleaños! - {{ negocio.nombre }}</title>
+</head>
+{#- Tarjeta de felicitación. Correo HTML: tablas y estilos en línea, que es lo único que
+    respetan Gmail y Outlook. Los colores llegan validados como #RRGGBB desde email.py. -#}
+<body style="margin:0;padding:0;background-color:#f3eee6;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+        {{ negocio.nombre }} te regala un {{ descuento }} % de descuento y una {{ regalo|lower }} el día de tu cumpleaños.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3eee6;">
+        <tr>
+            <td align="center" style="padding:32px 12px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                       style="max-width:560px;background-color:#fffdf9;border-radius:14px;overflow:hidden;border:1px solid #e6dccb;">
+
+                    <!-- Cabecera de la tarjeta -->
+                    <tr>
+                        <td align="center" style="background-color:{{ color_fondo }};padding:28px 24px 24px;">
+                            {% if logo %}
+                            <img src="{{ logo }}" alt="{{ negocio.nombre }}" height="56" style="display:block;height:56px;width:auto;border:0;margin:0 auto 10px;">
+                            {% else %}
+                            <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:4px;text-transform:uppercase;color:{{ color_texto_fondo }};">{{ negocio.nombre }}</p>
+                            {% endif %}
+                            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:{{ color_acento }};">✦ Tarjeta de cumpleaños ✦</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="height:6px;line-height:6px;font-size:0;background-color:{{ color_acento }};">&nbsp;</td>
+                    </tr>
+
+                    <!-- Felicitación -->
+                    <tr>
+                        <td align="center" style="padding:36px 32px 8px;">
+                            <p style="margin:0;font-size:44px;line-height:1;">🎂</p>
+                            <h1 style="margin:16px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.2;font-weight:normal;color:#1a1a1a;">
+                                ¡Feliz cumpleaños,<br><em>{{ cliente_nombre }}</em>!
+                            </h1>
+                            <p style="margin:20px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#4a4540;">
+                                Todo el equipo de <strong>{{ negocio.nombre }}</strong> te desea un día lleno de alegría.
+                                Gracias por confiar en nosotros: para celebrarlo, te hemos preparado un regalo.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Regalo -->
+                    <tr>
+                        <td style="padding:24px 32px 8px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="border:2px dashed {{ color_acento }};border-radius:12px;background-color:#faf6ee;">
+                                <tr>
+                                    <td align="center" style="padding:22px 18px;">
+                                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7a7066;">Tu regalo de cumpleaños</p>
+                                        <p style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:40px;line-height:1.1;color:#1a1a1a;">{{ descuento }} % <span style="font-size:20px;">de descuento</span></p>
+                                        <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#1a1a1a;">+ {{ regalo }} 🎁</p>
+                                        <p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#4a4540;">
+                                            Válido solo el día de tu cumpleaños:<br><strong>{{ dia_cumpleanos }}</strong>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Reservar -->
+                    <tr>
+                        <td align="center" style="padding:24px 32px 8px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="center" style="border-radius:999px;background-color:{{ color_acento }};">
+                                        <a href="{{ reservar_url }}" style="display:inline-block;padding:14px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:{{ color_texto_acento }};text-decoration:none;border-radius:999px;">Reservar mi cita de cumpleaños</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#7a7066;">
+                                No necesitas ningún código: el barbero verá tu regalo en la reserva.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Firma -->
+                    <tr>
+                        <td align="center" style="padding:28px 32px 36px;">
+                            <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-style:italic;color:#1a1a1a;">Con cariño,</p>
+                            <p style="margin:4px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a1a1a;">el equipo de {{ negocio.nombre }}</p>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Pie -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+                    <tr>
+                        <td align="center" style="padding:18px 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8a8076;">
+                            Recibes este correo porque aceptaste recibir promociones de {{ negocio.nombre }}.<br>
+                            Si no quieres recibir más, <a href="{{ baja_url }}" style="color:#8a8076;">date de baja aquí</a>.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
