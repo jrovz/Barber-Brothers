@@ -201,8 +201,8 @@ class DisponibilidadForm(FlaskForm):
         (0, 'Lunes'), (1, 'Martes'), (2, 'Miércoles'), 
         (3, 'Jueves'), (4, 'Viernes'), (5, 'Sábado'), (6, 'Domingo')
     ], coerce=int, validators=[DataRequiredAllowZero(message="Debe seleccionar un día de la semana")])
-    hora_inicio = StringField('Hora de Inicio (HH:MM)', validators=[DataRequired()])
-    hora_fin = StringField('Hora de Fin (HH:MM)', validators=[DataRequired()])
+    hora_inicio = StringField('Hora de Inicio', validators=[DataRequired()])
+    hora_fin = StringField('Hora de Fin', validators=[DataRequired()])
     activo = BooleanField('Activo', default=True)
     
 class CitaForm(FlaskForm):
