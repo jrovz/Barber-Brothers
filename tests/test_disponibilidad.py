@@ -1,4 +1,5 @@
 """Horarios de barberos en domingo: se pueden configurar y, si no hay horario, el día queda cerrado."""
+import re
 from datetime import date, datetime, time, timedelta
 
 from app import db
@@ -85,3 +86,36 @@ def test_pagina_de_horarios_ofrece_domingo(client, admin_user, barbero):
     resp = client.get(f'/admin/barberos/{barbero.id}/disponibilidad')
     assert resp.status_code == 200
     assert '<option value="6">Domingo</option>' in resp.get_data(as_text=True)
+
+
+def _estado_del_domingo(client, barbero):
+    """Texto accesible ('Con horario' / 'Sin horario') de la fila del domingo en la página de admin."""
+    html = client.get(f'/admin/barberos/{barbero.id}/disponibilidad').get_data(as_text=True)
+    encontrado = re.search(r'<strong>Domingo</strong>\s*<span class="sr-only">(.*?)</span>', html)
+    assert encontrado, 'no se encontró la fila del domingo'
+    return encontrado.group(1)
+
+
+def test_pagina_de_horarios_usa_selector_de_hora(client, admin_user, barbero):
+    login_as(client, admin_user)
+    html = client.get(f'/admin/barberos/{barbero.id}/disponibilidad').get_data(as_text=True)
+    assert re.search(r'<input[^>]*id="hora_inicio"[^>]*type="time"|<input[^>]*type="time"[^>]*id="hora_inicio"', html)
+    assert re.search(r'<input[^>]*id="hora_fin"[^>]*type="time"|<input[^>]*type="time"[^>]*id="hora_fin"', html)
+
+
+def test_domingo_con_tramo_activo_se_marca_con_horario(client, admin_user, barbero):
+    _horario_domingo(barbero)
+    login_as(client, admin_user)
+    assert _estado_del_domingo(client, barbero) == 'Con horario'
+
+
+def test_domingo_sin_tramos_activos_se_marca_sin_horario(client, admin_user, barbero):
+    crear_disponibilidad_predeterminada(barbero.id)  # lunes a sábado: la tabla de días se muestra
+    login_as(client, admin_user)
+    assert _estado_del_domingo(client, barbero) == 'Sin horario'
+
+    db.session.add(DisponibilidadBarbero(
+        barbero_id=barbero.id, dia_semana=6, hora_inicio=time(10, 0), hora_fin=time(14, 0), activo=False
+    ))
+    db.session.commit()
+    assert _estado_del_domingo(client, barbero) == 'Sin horario'
