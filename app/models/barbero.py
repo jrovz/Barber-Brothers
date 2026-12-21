@@ -42,12 +42,9 @@ class Barbero(db.Model, UserMixin):
         solo_hora = fecha_propuesta.time()
         
         # Obtener disponibilidades para ese día
+        # Un día sin bloques de disponibilidad (p. ej. un domingo sin horario) queda cerrado
         dia_semana = solo_fecha.weekday()
-        
-        # Verificar si es un día laborable (lunes a sábado)
-        if dia_semana > 5:  # domingo
-            return False
-            
+
         # Verificar si hay un bloqueo temporal para esta fecha y hora
         bloqueo = BloqueoHorario.query.filter(
             BloqueoHorario.barbero_id == self.id,
@@ -94,11 +91,6 @@ class Barbero(db.Model, UserMixin):
             # Debug logs
             current_app.logger.info(f"Barbero {self.id} ({self.nombre}): Obteniendo disponibilidad para fecha {fecha}, día semana {dia_semana}")
             
-            # No hay atención los domingos
-            if dia_semana > 5:  # Domingo
-                current_app.logger.info(f"Barbero {self.id}: No hay atención en domingo")
-                return []
-                
             # Obtener todos los bloques de disponibilidad para este día
             disponibilidades = self.get_disponibilidad_por_dia(dia_semana)
             
@@ -325,7 +317,7 @@ class Barbero(db.Model, UserMixin):
 class DisponibilidadBarbero(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     barbero_id = db.Column(db.Integer, db.ForeignKey('barbero.id'), nullable=False)
-    dia_semana = db.Column(db.Integer, nullable=False)  # 0: Lunes, 1: Martes, ..., 5: Sábado
+    dia_semana = db.Column(db.Integer, nullable=False)  # 0: Lunes, 1: Martes, ..., 6: Domingo
     hora_inicio = db.Column(db.Time, nullable=False)
     hora_fin = db.Column(db.Time, nullable=False)
     activo = db.Column(db.Boolean, default=True)

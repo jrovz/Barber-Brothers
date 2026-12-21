@@ -48,7 +48,7 @@ Resumen de formularios y validaciones
     png, gif, webp).
 
 - DisponibilidadForm:
-  - Define `dia_semana` con choices [-1, 0..5] usando `DataRequiredAllowZero`
+  - Define `dia_semana` con choices [-1, 0..6] usando `DataRequiredAllowZero`
     para forzar selección válida. Campos `hora_inicio` y `hora_fin` en formato
     HH:MM y `activo`.
 
@@ -199,7 +199,7 @@ class DisponibilidadForm(FlaskForm):
     dia_semana = SelectField('Día de la Semana', choices=[
         (-1, 'Selecciona un día'),
         (0, 'Lunes'), (1, 'Martes'), (2, 'Miércoles'), 
-        (3, 'Jueves'), (4, 'Viernes'), (5, 'Sábado')
+        (3, 'Jueves'), (4, 'Viernes'), (5, 'Sábado'), (6, 'Domingo')
     ], coerce=int, validators=[DataRequiredAllowZero(message="Debe seleccionar un día de la semana")])
     hora_inicio = StringField('Hora de Inicio (HH:MM)', validators=[DataRequired()])
     hora_fin = StringField('Hora de Fin (HH:MM)', validators=[DataRequired()])
