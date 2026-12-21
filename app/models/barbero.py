@@ -41,8 +41,6 @@ class Barbero(db.Model, UserMixin):
         # Obtener solo la hora
         solo_hora = fecha_propuesta.time()
         
-        # Obtener disponibilidades para ese día
-        # Un día sin bloques de disponibilidad (p. ej. un domingo sin horario) queda cerrado
         dia_semana = solo_fecha.weekday()
 
         # Verificar si hay un bloqueo temporal para esta fecha y hora
@@ -56,7 +54,8 @@ class Barbero(db.Model, UserMixin):
         if bloqueo:
             return False
             
-        # Comprobar en cada bloque de disponibilidad
+        # Comprobar en cada bloque de disponibilidad del día; un día sin bloques
+        # (p. ej. un domingo sin horario) queda cerrado
         for disp in self.disponibilidad.filter_by(dia_semana=dia_semana, activo=True).all():
             if disp.hora_inicio <= solo_hora < disp.hora_fin:
                 # Verificar solapamiento con citas existentes (incluidas las expiradas,

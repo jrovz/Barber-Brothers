@@ -77,3 +77,11 @@ def test_admin_no_puede_crear_horario_con_dia_invalido(client, admin_user, barbe
     })
 
     assert DisponibilidadBarbero.query.filter_by(barbero_id=barbero.id).count() == 0
+
+
+def test_pagina_de_horarios_ofrece_domingo(client, admin_user, barbero):
+    """El síntoma que reportó el cliente: el desplegable de días no mostraba el domingo."""
+    login_as(client, admin_user)
+    resp = client.get(f'/admin/barberos/{barbero.id}/disponibilidad')
+    assert resp.status_code == 200
+    assert '<option value="6">Domingo</option>' in resp.get_data(as_text=True)
