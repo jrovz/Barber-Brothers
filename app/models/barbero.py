@@ -41,13 +41,8 @@ class Barbero(db.Model, UserMixin):
         # Obtener solo la hora
         solo_hora = fecha_propuesta.time()
         
-        # Obtener disponibilidades para ese día
         dia_semana = solo_fecha.weekday()
-        
-        # Verificar si es un día laborable (lunes a sábado)
-        if dia_semana > 5:  # domingo
-            return False
-            
+
         # Verificar si hay un bloqueo temporal para esta fecha y hora
         bloqueo = BloqueoHorario.query.filter(
             BloqueoHorario.barbero_id == self.id,
@@ -59,7 +54,8 @@ class Barbero(db.Model, UserMixin):
         if bloqueo:
             return False
             
-        # Comprobar en cada bloque de disponibilidad
+        # Comprobar en cada bloque de disponibilidad del día; un día sin bloques
+        # (p. ej. un domingo sin horario) queda cerrado
         for disp in self.disponibilidad.filter_by(dia_semana=dia_semana, activo=True).all():
             if disp.hora_inicio <= solo_hora < disp.hora_fin:
                 # Verificar solapamiento con citas existentes (incluidas las expiradas,
@@ -94,11 +90,6 @@ class Barbero(db.Model, UserMixin):
             # Debug logs
             current_app.logger.info(f"Barbero {self.id} ({self.nombre}): Obteniendo disponibilidad para fecha {fecha}, día semana {dia_semana}")
             
-            # No hay atención los domingos
-            if dia_semana > 5:  # Domingo
-                current_app.logger.info(f"Barbero {self.id}: No hay atención en domingo")
-                return []
-                
             # Obtener todos los bloques de disponibilidad para este día
             disponibilidades = self.get_disponibilidad_por_dia(dia_semana)
             
@@ -325,7 +316,7 @@ class Barbero(db.Model, UserMixin):
 class DisponibilidadBarbero(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     barbero_id = db.Column(db.Integer, db.ForeignKey('barbero.id'), nullable=False)
-    dia_semana = db.Column(db.Integer, nullable=False)  # 0: Lunes, 1: Martes, ..., 5: Sábado
+    dia_semana = db.Column(db.Integer, nullable=False)  # 0: Lunes, 1: Martes, ..., 6: Domingo
     hora_inicio = db.Column(db.Time, nullable=False)
     hora_fin = db.Column(db.Time, nullable=False)
     activo = db.Column(db.Boolean, default=True)
